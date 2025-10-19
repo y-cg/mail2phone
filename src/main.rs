@@ -1,9 +1,14 @@
+mod cli;
 mod config;
 mod mail;
 mod notification;
 
 use anyhow::Context;
 use clap::Parser;
+use cli::Cli;
+use figment::providers::{Env, Format, Toml};
+use figment::Figment;
+use log::{error, info};
 use mail::processor::MailProcessor;
 
 use crate::config::Config;
@@ -12,24 +17,22 @@ use crate::notification::Pushover;
 use anyhow::Result;
 use std::time::Duration;
 
-/// CLI arguments for mail2phone
-#[derive(Parser, Debug)]
-#[command(author, version, about, long_about = None)]
-struct Cli {
-    /// Path to the configuration file
-    #[arg(short, long, default_value = "config.toml")]
-    config: String,
-}
-
 #[tokio::main]
 async fn main() -> Result<()> {
-    env_logger::init();
-
     // Parse CLI arguments
     let cli = Cli::parse();
 
-    // Load configuration
-    let config = Config::from_file(&cli.config).context("Failed to load configuration")?;
+    env_logger::builder()
+        .filter_level(cli.log_level.into())
+        .init();
+
+    let config: Config = Figment::new()
+        .merge(Toml::file(&cli.config))
+        .merge(Env::prefixed("MAIL2PHONE_"))
+        .extract()
+        .context("Fail to parse config")?;
+
+    info!("Configuration loaded: {:#?}", config);
 
     // Initialize notifier (Pushover)
     let notifier = Pushover::from_config(&config.pushover);
@@ -43,7 +46,7 @@ async fn main() -> Result<()> {
     // Start polling loop
     loop {
         if let Err(e) = poller.poll().await {
-            eprintln!("Error: {:#}", e);
+            error!("error: {:#}", e);
         }
         tokio::time::sleep(Duration::from_secs(config.app.poll_interval_seconds)).await;
     }
