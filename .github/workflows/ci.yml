@@ -38,7 +38,7 @@ jobs:
           # do purge caches
           purge: true
           # purge all versions of the cache
-          purge-prefixes: cache-${{ matrix.os }}-
+          purge-prefixes: nix-${{ matrix.os }}-
           # created more than this number of seconds ago relative to the start of the `Post Restore` phase
           purge-created: 0
           # except the version with the `primary-key`, if it exists
@@ -48,7 +48,7 @@ jobs:
         run: nix build .#mail2phone
 
   build-static-binary:
-    name: Build Static Binary (${{ matrix.target }})
+    name: build Static Binary (${{ matrix.target }})
     strategy:
       fail-fast: false
       matrix:
@@ -79,7 +79,7 @@ jobs:
           # do purge caches
           purge: true
           # purge all versions of the cache
-          purge-prefixes: cache-${{ matrix.os }}-
+          purge-prefixes: nix-static-${{ matrix.target }}
           # created more than this number of seconds ago relative to the start of the `Post Restore` phase
           purge-created: 0
           # except the version with the `primary-key`, if it exists
@@ -89,7 +89,7 @@ jobs:
         run: nix build .#mail2phone-static-${{ matrix.target }}
 
   build-docker-image:
-    name: Build Docker Image (${{ matrix.arch }})
+    name: build Docker Image (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
@@ -120,7 +120,7 @@ jobs:
           # do purge caches
           purge: true
           # purge all versions of the cache
-          purge-prefixes: cache-${{ matrix.os }}-
+          purge-prefixes: nix-docker-${{ matrix.arch }}
           # created more than this number of seconds ago relative to the start of the `Post Restore` phase
           purge-created: 0
           # except the version with the `primary-key`, if it exists
