@@ -48,7 +48,7 @@ jobs:
         run: nix build .#mail2phone
 
   build-static-binary:
-    name: build Static Binary (${{ matrix.target }})
+    name: build static binary (${{ matrix.target }})
     strategy:
       fail-fast: false
       matrix:
@@ -89,7 +89,7 @@ jobs:
         run: nix build .#mail2phone-static-${{ matrix.target }}
 
   build-docker-image:
-    name: build Docker Image (${{ matrix.arch }})
+    name: build docker image (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
