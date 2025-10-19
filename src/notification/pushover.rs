@@ -1,13 +1,14 @@
 use crate::config::PushoverConfig;
 use anyhow::Result;
 use pushover_rs::{send_pushover_request, MessageBuilder};
+use redact::Secret;
 
 use super::{Notification, Notifier};
 
 /// Pushover provider
 pub struct Pushover {
-    api_token: String,
-    user_key: String,
+    api_token: Secret<String>,
+    user_key: Secret<String>,
 }
 
 impl Pushover {
@@ -22,9 +23,13 @@ impl Pushover {
 
 impl Notifier for Pushover {
     async fn send_notification<T: Notification>(&self, item: &T) -> Result<()> {
-        let msg = MessageBuilder::new(&self.user_key, &self.api_token, item.message())
-            .set_title(item.title())
-            .build();
+        let msg = MessageBuilder::new(
+            &self.user_key.expose_secret(),
+            &self.api_token.expose_secret(),
+            item.message(),
+        )
+        .set_title(item.title())
+        .build();
 
         let resp = send_pushover_request(msg)
             .await
