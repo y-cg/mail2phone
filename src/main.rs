@@ -28,7 +28,7 @@ async fn main() -> Result<()> {
 
     let config: Config = Figment::new()
         .merge(Toml::file(&cli.config))
-        .merge(Env::prefixed("MAIL2PHONE_"))
+        .merge(Env::prefixed("MAIL2PHONE_").split("__"))
         .extract()
         .context("Fail to parse config")?;
 
