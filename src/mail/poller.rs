@@ -29,7 +29,10 @@ impl<'a, N: Notifier, P: Preprocessor> MailPoller<'a, N, P> {
             .context("Failed to connect to IMAP server")?;
 
         client
-            .login(&self.config.imap.username, &self.config.imap.password)
+            .login(
+                &self.config.imap.username.expose_secret(),
+                &self.config.imap.password.expose_secret(),
+            )
             .map_err(|(e, _)| anyhow::anyhow!("IMAP login failed: {}", e))
     }
 

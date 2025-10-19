@@ -1,17 +1,18 @@
+use redact::Secret;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize, Clone)]
 pub struct ImapConfig {
     pub server: String,
     pub port: u16,
-    pub username: String,
-    pub password: String,
+    pub username: Secret<String>,
+    pub password: Secret<String>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
 pub struct PushoverConfig {
-    pub user_key: String,
-    pub api_token: String,
+    pub user_key: Secret<String>,
+    pub api_token: Secret<String>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
